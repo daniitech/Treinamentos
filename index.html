@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist de Avaliação — Operadores Mercado Pago</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --yellow: #FFE600;
+    --yellow-light: #FFF59D;
+    --black: #1A1A1A;
+    --gray-dark: #2C2C2C;
+    --gray-mid: #444;
+    --gray-light: #F5F5F5;
+    --white: #FFFFFF;
+    --green: #00C853;
+    --red: #FF3D00;
+    --blue: #1565C0;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #111;
+    color: var(--white);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* SLIDE CONTAINER */
+  .deck { width: 100vw; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  /* NAV */
+  .nav {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 16px; z-index: 100;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
+    padding: 10px 24px; border-radius: 40px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .nav button {
+    background: var(--yellow); border: none; cursor: pointer;
+    width: 38px; height: 38px; border-radius: 50%;
+    font-size: 18px; font-weight: 700; color: var(--black);
+    transition: transform 0.15s; display: flex; align-items: center; justify-content: center;
+  }
+  .nav button:hover { transform: scale(1.1); }
+  .nav button:disabled { opacity: 0.3; cursor: default; transform: none; }
+  #slide-counter { font-size: 13px; color: rgba(255,255,255,0.7); min-width: 60px; text-align: center; letter-spacing: 1px; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: background 0.2s; }
+  .dot.active { background: var(--yellow); }
+
+  /* ── SLIDE 0: CAPA ── */
+  #s0 {
+    background: var(--black);
+    justify-content: center; align-items: center;
+    text-align: center;
+  }
+  .capa-stripe {
+    position: absolute; top: 0; left: 0; right: 0; height: 8px;
+    background: var(--yellow);
+  }
+  .capa-logo {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--yellow); font-weight: 700; margin-bottom: 32px;
+  }
+  .capa-title {
+    font-size: clamp(36px, 5vw, 64px); font-weight: 900; line-height: 1.05;
+    letter-spacing: -1px;
+  }
+  .capa-title span { color: var(--yellow); }
+  .capa-sub {
+    font-size: 16px; color: rgba(255,255,255,0.5); margin-top: 20px; font-weight: 300;
+  }
+  .capa-total {
+    margin-top: 48px;
+    display: inline-flex; align-items: center; gap: 14px;
+    background: var(--yellow); color: var(--black);
+    padding: 14px 36px; border-radius: 4px;
+    font-weight: 900; font-size: 22px; letter-spacing: -0.5px;
+  }
+  .capa-total small { font-size: 12px; font-weight: 500; opacity: 0.7; display: block; line-height: 1; }
+
+  /* ════════════════════════════════════════
+     SISTEMA UNIFICADO DE CARDS
+     ════════════════════════════════════════ */
+  .card-base {
+    background: var(--gray-dark);
+    border-radius: 10px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    will-change: transform;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-base::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(220px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.05), transparent 60%);
+    opacity: 0; transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  .card-base:hover::before { opacity: 1; }
+  .card-base:hover { box-shadow: 0 12px 28px rgba(0,0,0,0.4); }
+
+  /* ── SLIDE 1: VISÃO GERAL ── */
+  #s1 { background: var(--black); padding: 36px 56px 0; }
+  .slide-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .slide-eyebrow { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--yellow); font-weight: 600; margin-bottom: 6px; }
+  .slide-title { font-size: 28px; font-weight: 800; line-height: 1.1; }
+  .total-badge {
+    background: var(--yellow); color: var(--black);
+    padding: 8px 18px; border-radius: 4px; font-size: 14px; font-weight: 800;
+    white-space: nowrap; margin-top: 4px;
+  }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }
+  .block {
+    border-top: 3px solid var(--yellow);
+    cursor: default;
+    transform-style: preserve-3d;
+  }
+  .block:hover {
+    border-top-color: var(--yellow);
+  }
+  .block::after {
+    content: attr(data-pct);
+    position: absolute; right: 16px; top: 14px;
+    font-size: 26px; font-weight: 900; color: rgba(255,230,0,0.18); line-height: 1;
+    pointer-events: none; transition: color 0.2s ease; z-index: 0;
+  }
+  .block:hover::after { color: rgba(255,230,0,0.3); }
+  .block-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 6px; }
+  .block-name { font-size: 15px; font-weight: 700; margin-bottom: 10px; line-height: 1.25; }
+  .block-pct { font-size: 30px; font-weight: 900; color: var(--yellow); line-height: 1; position: relative; z-index: 1; }
+  .block-pct small { font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.4); }
+  .block-items { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 1; flex: 1; }
+  .block-item { font-size: 11.5px; color: rgba(255,255,255,0.55); display: flex; justify-content: space-between; align-items: baseline; gap: 10px; line-height: 1.4; }
+  .block-item span { color: rgba(255,255,255,0.9); font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+
+  /* ── SLIDES DE CRITÉRIO ── */
+  .criteria-slide { background: #161616; padding: 0; height: 100%; }
+  .cs-slide-inner { display: flex; height: 100%; min-height: 0; }
+  .cs-left {
+    width: 36%; background: var(--yellow); color: var(--black);
+    padding: 44px 40px; display: flex; flex-direction: column; justify-content: center;
+    flex-shrink: 0; height: 100%; overflow-y: auto;
+  }
+  .cs-right {
+    flex: 1; min-height: 0; height: 100%;
+    padding: 28px 44px 20px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .cs-section { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; opacity: 0.55; margin-bottom: 8px; }
+  .cs-title { font-size: 26px; font-weight: 900; line-height: 1.1; margin-bottom: 16px; }
+  .cs-score-big { font-size: 56px; font-weight: 900; line-height: 1; }
+  .cs-score-label { font-size: 13px; font-weight: 500; opacity: 0.65; margin-top: 4px; }
+  .cs-desc { font-size: 12.5px; line-height: 1.55; opacity: 0.75; margin-top: 18px; }
+
+  .criterion-card {
+    border-left: 3px solid transparent;
+  }
+  .criterion-card.ok { border-left-color: var(--green); }
+  .criterion-card.warn { border-left-color: var(--red); }
+  .criterion-card.info { border-left-color: var(--yellow); }
+  .cc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .cc-name { font-size: 14px; font-weight: 700; }
+  .cc-pts { font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.1); padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+  .cc-pts.yellow { background: var(--yellow); color: var(--black); }
+  .cc-body { font-size: 12.5px; color: rgba(255,255,255,0.6); line-height: 1.48; }
+  .cc-body strong { color: rgba(255,255,255,0.95); font-weight: 600; }
+  .tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; margin-right: 6px; margin-bottom: 4px; }
+  .tag.ok { background: rgba(0,200,83,0.15); color: #69F0AE; }
+  .tag.err { background: rgba(255,61,0,0.15); color: #FF8A65; }
+  .tag.exc { background: rgba(255,230,0,0.15); color: var(--yellow); }
+
+  /* speech bubble for example dialogue */
+  .quote {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: rgba(255,255,255,0.04); border-radius: 7px;
+    padding: 6px 10px; margin: 4px 0;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .quote:hover { border-color: rgba(255,230,0,0.3); background: rgba(255,255,255,0.06); }
+  .quote .avatar {
+    flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; margin-top: 1px;
+  }
+  .quote.op .avatar { background: var(--yellow); color: var(--black); }
+  .quote.cli .avatar { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+  .quote-text { font-size: 11.5px; line-height: 1.45; color: rgba(255,255,255,0.85); font-style: italic; }
+  .quote-text strong { font-style: normal; color: var(--yellow); }
+
+  /* cursor glow */
+  #cursor-glow {
+    position: fixed; top: 0; left: 0; width: 380px; height: 380px;
+    border-radius: 50%; pointer-events: none; z-index: 5;
+    background: radial-gradient(circle, rgba(255,230,0,0.06), transparent 70%);
+    transform: translate(-50%, -50%);
+    transition: opacity 0.3s ease;
+    opacity: 0;
+  }
+
+  /* ── NCG SLIDE ── */
+  #s6 .cs-left { background: #1A1A1A; color: var(--white); border-right: 3px solid var(--yellow); }
+  #s6 .cs-section { color: rgba(255,255,255,0.4); }
+  #s6 .cs-score-big { color: var(--yellow); }
+  #s6 .cs-score-label { color: rgba(255,255,255,0.5); }
+  #s6 .cs-desc { color: rgba(255,255,255,0.55); }
+
+  .ncg-card {
+    border-left: 4px solid var(--red);
+  }
+  .ncg-card.full { border-left-color: #D50000; }
+  .ncg-card.partial { border-left-color: #FF6D00; }
+  .ncg-badge { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; margin-bottom: 6px; display: inline-block; }
+  .ncg-badge.full { background: rgba(213,0,0,0.2); color: #FF5252; }
+  .ncg-badge.partial { background: rgba(255,109,0,0.2); color: #FFAB40; }
+  .ncg-name { font-size: 13px; font-weight: 700; margin-bottom: 5px; line-height: 1.3; }
+  .ncg-desc { font-size: 11.5px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+  .ncg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ncg-grid-label { grid-column: 1 / -1; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin: 4px 0 0; }
+
+  /* ── SLIDE FINAL ── */
+  #s7 {
+    background: var(--black);
+    justify-content: center; align-items: center;
+    text-align: center; flex-direction: column;
+    padding: 40px;
+  }
+  .final-stripe { position: absolute; bottom: 0; left: 0; right: 0; height: 8px; background: var(--yellow); }
+  .final-icon { font-size: 48px; margin-bottom: 20px; }
+  .final-eyebrow { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--yellow); font-weight: 700; margin-bottom: 18px; }
+  .final-title { font-size: clamp(26px,3.6vw,46px); font-weight: 900; line-height: 1.15; margin-bottom: 14px; max-width: 760px; }
+  .final-title span { color: var(--yellow); }
+  .final-sub { font-size: 15px; color: rgba(255,255,255,0.5); max-width: 580px; line-height: 1.7; margin-bottom: 34px; }
+
+  .final-cards {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+    max-width: 980px; width: 100%;
+  }
+  .final-card {
+    background: var(--gray-dark); border-radius: 10px;
+    padding: 16px 14px; text-align: left;
+    border-top: 3px solid var(--yellow);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .final-card .fc-pts { font-size: 22px; font-weight: 900; color: var(--yellow); line-height: 1; }
+  .final-card .fc-pts small { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; margin-left: 2px; }
+  .final-card .fc-label { font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.85); line-height: 1.3; }
+  .final-card.guard { border-top-color: #FF5252; }
+  .final-card.guard .fc-pts { color: #FF5252; font-size: 18px; }
+
+  .final-total {
+    margin-top: 28px;
+    display: inline-flex; align-items: baseline; gap: 10px;
+    background: var(--yellow); color: var(--black);
+    padding: 14px 32px; border-radius: 6px;
+    font-weight: 900; font-size: 17px;
+  }
+  .final-total span { font-size: 26px; }
+
+  /* scrollbar */
+  .cs-right::-webkit-scrollbar { width: 4px; }
+  .cs-right::-webkit-scrollbar-track { background: transparent; }
+  .cs-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div id="cursor-glow"></div>
+
+<div class="deck">
+
+  <!-- ─── SLIDE 0: CAPA ─── -->
+  <div class="slide active" id="s0">
+    <div class="capa-stripe"></div>
+    <div class="capa-logo">Mercado Pago · Cobrança · QA</div>
+    <div class="capa-title">Como você é<br><span>avaliado</span> em cada<br>ligação</div>
+    <div class="capa-sub">Checklist de monitoria - Operadores de Cobrança</div>
+    <div class="capa-total">
+      <div>
+        <small>Pontuação total</small>
+        100 PONTOS
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 1: VISÃO GERAL ─── -->
+  <div class="slide" id="s1">
+    <div class="slide-header">
+      <div>
+        <div class="slide-eyebrow">Visão Geral</div>
+        <div class="slide-title">5 blocos, 100 pontos</div>
+      </div>
+      <div class="total-badge">NOTA MÁXIMA: 100 pts</div>
+    </div>
+    <div class="grid-4">
+
+      <div class="card-base block tilt" data-pct="8">
+        <div class="block-label">Bloco 01</div>
+        <div class="block-name">Abertura e Validação</div>
+        <div class="block-pct">8 <small>pts</small></div>
+        <div class="block-items">
+          <div class="block-item">Apresentação pessoal <span>2 pts</span></div>
+          <div class="block-item">Apresentação da empresa <span>2 pts</span></div>
+          <div class="block-item">Validação de identidade <span>4 pts</span></div>
+        </div>
+      </div>
+
+      <div class="card-base block tilt" data-pct="19">
+        <div class="block-label">Bloco 02</div>
+        <div class="block-name">Investigação da Dívida</div>
+        <div class="block-pct">19 <small>pts</small></div>
+        <div class="block-items">
+          <div class="block-item">Apresentação da dívida <span>6 pts</span></div>
+          <div class="block-item">Motivo do atraso <span>4 pts</span></div>
+          <div class="block-item">Contexto financeiro <span>9 pts</span></div>
+        </div>
+      </div>
+
+      <div class="card-base block tilt" data-pct="38">
+        <div class="block-label">Bloco 03</div>
+        <div class="block-name">Estratégia e Negociação</div>
+        <div class="block-pct">38 <small>pts</small></div>
+        <div class="block-items">
+          <div class="block-item">Manejo de objeções <span>15 pts</span></div>
+          <div class="block-item">Proposta estratégica <span>20 pts</span></div>
+          <div class="block-item">Uso de histórico <span>3 pts</span></div>
+        </div>
+      </div>
+
+      <div class="card-base block tilt" data-pct="8">
+        <div class="block-label">Bloco 04</div>
+        <div class="block-name">Encerramento</div>
+        <div class="block-pct">8 <small>pts</small></div>
+        <div class="block-items">
+          <div class="block-item">Recapitulação / Próximos passos <span>4 pts</span></div>
+          <div class="block-item">Check de dados (telefone) <span>4 pts</span></div>
+        </div>
+      </div>
+
+      <div class="card-base block tilt" style="grid-column: span 2;" data-pct="27">
+        <div class="block-label">Bloco 05</div>
+        <div class="block-name">Soft Skills — Habilidades Comportamentais</div>
+        <div class="block-pct">27 <small>pts</small></div>
+        <div class="block-items" style="flex-direction: row; gap: 20px;">
+          <div class="block-item">Controle conversacional <span>10 pts</span></div>
+          <div class="block-item">Manejo emocional <span>10 pts</span></div>
+          <div class="block-item">Linguagem positiva <span>7 pts</span></div>
+        </div>
+      </div>
+
+      <div class="card-base block tilt" style="grid-column: span 2; background: rgba(255,230,0,0.06); border-top-color: rgba(255,230,0,0.4);" data-pct="">
+        <div class="block-label">⚠ Atenção</div>
+        <div class="block-name" style="font-size:13px; font-weight:500; color: rgba(255,255,255,0.7); line-height:1.55;">
+          O bloco de <strong style="color:#fff">NCG / Compliance</strong> não soma pontos, ele <strong style="color:#FF5252">desconta</strong> da nota final. Irregularidades podem zerar o atendimento independentemente do desempenho nos demais blocos.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ─── SLIDE 2: ABERTURA ─── -->
+  <div class="slide criteria-slide" id="s2">
+    <div class="cs-slide-inner">
+      <div class="cs-left">
+        <div class="cs-section">Bloco 01</div>
+        <div class="cs-title">Abertura e Validação</div>
+        <div class="cs-score-big">8</div>
+        <div class="cs-score-label">pontos disponíveis</div>
+        <div class="cs-desc">A primeira impressão define o ritmo da ligação. Identifique-se corretamente e confirme quem está do outro lado antes de falar qualquer valor.</div>
+      </div>
+      <div class="cs-right">
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Apresentação Pessoal</div>
+            <div class="cc-pts yellow">2 pts</div>
+          </div>
+          <div class="cc-body">
+            <span class="tag ok">✓ CERTO</span> <strong>"Bom dia, me chamo Talita..."</strong><br>
+            Mencione seu primeiro nome logo no início da chamada, sem exceção.
+          </div>
+        </div>
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Apresentação da Empresa</div>
+            <div class="cc-pts yellow">2 pts</div>
+          </div>
+          <div class="cc-body">
+            <span class="tag ok">✓ CERTO</span> <strong>"...sou representante do Mercado Pago, tudo bem?"</strong><br>
+            O cliente precisa saber com quem está falando desde o primeiro segundo.
+          </div>
+        </div>
+
+        <div class="card-base criterion-card ok">
+          <div class="cc-head">
+            <div class="cc-name">Validação de Identidade</div>
+            <div class="cc-pts yellow">4 pts</div>
+          </div>
+          <div class="cc-body">
+            <span class="tag ok">✓ CERTO</span> <strong>"Poderia me informar os 3 primeiros dígitos do CPF ou e-mail?"</strong><br><br>
+            <span class="tag err">✗ ERRADO</span> Falar o valor da dívida antes da confirmação — isso é <strong>quebra de sigilo bancário</strong>.<br><br>
+            <span class="tag err">✗ ERRADO</span> Aceitar apenas um "sim" como confirmação de identidade.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 3: INVESTIGAÇÃO ─── -->
+  <div class="slide criteria-slide" id="s3">
+    <div class="cs-slide-inner">
+      <div class="cs-left">
+        <div class="cs-section">Bloco 02</div>
+        <div class="cs-title">Investigação da Dívida</div>
+        <div class="cs-score-big">19</div>
+        <div class="cs-score-label">pontos disponíveis</div>
+        <div class="cs-desc">Entenda a dor do cliente antes de propor qualquer solução. Quanto mais contexto você tiver, melhor será sua proposta.</div>
+      </div>
+      <div class="cs-right">
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Apresentação da Dívida</div>
+            <div class="cc-pts yellow">6 pts · Parcial: 3</div>
+          </div>
+          <div class="cc-body">
+            Informe os <strong>3 elementos obrigatórios</strong>: produto + valor atualizado + dias em atraso.<br><br>
+            <span class="tag ok">✓ COMPLETO</span> <strong>"...cartão de crédito + empréstimo, R$ 19.726,00, com 1.243 dias em atraso."</strong><br>
+            <span class="tag err">✗ PARCIAL</span> Citar valor mas esquecer os dias em atraso → <strong>3 pts apenas</strong>.
+          </div>
+        </div>
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Motivo do Atraso</div>
+            <div class="cc-pts yellow">4 pts</div>
+          </div>
+          <div class="cc-body">
+            <span class="tag ok">✓ CERTO</span> Pergunta aberta: <strong>"O senhor se recorda qual foi o motivo do atraso?"</strong><br>
+            <span class="tag err">✗ ERRADO</span> Pergunta fechada/sugestiva: <strong>"Foi doença ou falta de trabalho?"</strong> - 0 pontos.<br><br>
+            Se a resposta for genérica ("tô sem dinheiro"), <strong>aprofunde a sondagem</strong>.
+          </div>
+        </div>
+
+        <div class="card-base criterion-card ok">
+          <div class="cc-head">
+            <div class="cc-name">Contexto Financeiro</div>
+            <div class="cc-pts yellow">9 pts</div>
+          </div>
+          <div class="cc-body">
+            Entenda a capacidade de pagamento atual: 1 pergunta aberta <em>ou</em> 2 fechadas.<br><br>
+            <span class="tag ok">✓ EXEMPLO</span> <strong>"A senhora já está trabalhando? Tem alguma previsão de renda?"</strong><br>
+            <span class="tag exc">★ EXCEÇÃO</span> Cliente aceita pagar no mesmo dia ou em até 48h sem objeções → <strong>pontos garantidos automaticamente</strong>.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 4: NEGOCIAÇÃO — OBJEÇÕES ─── -->
+  <div class="slide criteria-slide" id="s4">
+    <div class="cs-slide-inner">
+      <div class="cs-left">
+        <div class="cs-section">Bloco 03 · Parte 1</div>
+        <div class="cs-title">Manejo de Objeções</div>
+        <div class="cs-score-big">15</div>
+        <div class="cs-score-label">pontos disponíveis</div>
+        <div class="cs-desc">O maior bloco da avaliação começa aqui. Quando o cliente diz "não", a ligação não acabou, ela está apenas começando.</div>
+      </div>
+      <div class="cs-right">
+
+        <div class="card-base criterion-card ok">
+          <div class="cc-head">
+            <div class="cc-name">Reverter a recusa com argumentos</div>
+            <div class="cc-pts yellow">15 pts</div>
+          </div>
+          <div class="cc-body">
+            Você não pode aceitar o "não" de cara. Use os <strong>benefícios do acordo</strong> (limpar o nome, manter histórico) ou as <strong>consequências da falta de pagamento</strong> (perda de descontos, juros).
+
+            <div class="quote cli">
+              <div class="avatar">C</div>
+              <div class="quote-text">"Não tenho como pagar isso agora, não."</div>
+            </div>
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Entendo. Mas olha só: seu empréstimo teve um <strong>desconto de R$ 4.200</strong> aplicado nessa proposta — se a gente deixar passar, esse valor volta a ser cobrado integralmente. Vamos garantir esse desconto hoje?"</div>
+            </div>
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Fechando hoje, seu nome sai da lista de restrição e você volta a usar o limite normalmente. Consegue um valor menor pra começarmos?"</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-base criterion-card">
+          <div class="cc-head">
+            <div class="cc-name">Por que perde ponto</div>
+            <div class="cc-pts">0 pts</div>
+          </div>
+          <div class="cc-body">
+            <span class="tag err">✗ ERRADO</span> Aceitar o "não" na primeira tentativa, sem oferecer nenhum argumento de persuasão.<br>
+            <span class="tag err">✗ ERRADO</span> Apenas avisar sobre a negativação no final da chamada, quando já desistiu de negociar.
+          </div>
+        </div>
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Quebra de objeção - buscar alternativas</div>
+            <div class="cc-pts yellow">complementar</div>
+          </div>
+          <div class="cc-body">
+            Verifique se há um familiar ou amigo que possa ajudar com o pagamento.
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Tem alguém que consiga te ajudar hoje? Assim você evita as penalidades diárias."</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 4B: NEGOCIAÇÃO — PROPOSTA ─── -->
+  <div class="slide criteria-slide" id="s4b">
+    <div class="cs-slide-inner">
+      <div class="cs-left">
+        <div class="cs-section">Bloco 03 · Parte 2</div>
+        <div class="cs-title">Proposta e Histórico</div>
+        <div class="cs-score-big">23</div>
+        <div class="cs-score-label">pontos disponíveis</div>
+        <div class="cs-desc">Estruture a proposta na ordem certa e use o passado do cliente a seu favor para reforçar o compromisso.</div>
+      </div>
+      <div class="cs-right">
+
+        <div class="card-base criterion-card ok">
+          <div class="cc-head">
+            <div class="cc-name">Proposta Estratégica (fluxo gradativo)</div>
+            <div class="cc-pts yellow">20 pts · Parcial: 10</div>
+          </div>
+          <div class="cc-body">
+            Para dívidas &gt;90 dias, siga o fluxo em ordem: <strong>1º Quitação à vista → 2º Parcelamento → 3º Novas propostas</strong>
+
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Hoje sua dívida está em R$ 19.726. À vista, com desconto, fecha em <strong>R$ 14.200</strong>. Consegue pagar ainda hoje?"</div>
+            </div>
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Sem problemas. Consigo parcelar em <strong>6x de R$ 2.850</strong>, sem entrada. Podemos seguir assim?"</div>
+            </div>
+
+            <span class="tag err">✗ PARCIAL</span> Oferecer quitação, levar "não" e <em>não</em> apresentar o parcelamento em seguida → <strong>10 pts (metade)</strong>.
+          </div>
+        </div>
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Uso de Histórico</div>
+            <div class="cc-pts yellow">3 pts</div>
+          </div>
+          <div class="cc-body">
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Vi aqui que em março a gente já fez um acordo que não foi cumprido. Dessa vez quero te ajudar a fechar algo que caiba no seu bolso. Combinado?"</div>
+            </div>
+            <span class="tag err">✗ ERRADO</span> Usar só argumentos sobre o futuro, sem citar o comportamento passado → <strong>0 pts</strong>.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 4C: SONDAGEM ─── -->
+  <div class="slide criteria-slide" id="s4c">
+    <div class="cs-slide-inner">
+      <div class="cs-left">
+        <div class="cs-section">Bloco 03 · Parte 3</div>
+        <div class="cs-title">Sondagem Financeira</div>
+        <div class="cs-score-big">9</div>
+        <div class="cs-score-label">pontos disponíveis</div>
+        <div class="cs-desc">Antes de propor qualquer coisa, entenda o que o cliente tem disponível hoje. Isso direciona toda a negociação.</div>
+      </div>
+      <div class="cs-right">
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Capacidade de Pagamento</div>
+            <div class="cc-pts yellow">9 pts</div>
+          </div>
+          <div class="cc-body">
+            Entenda a capacidade de pagamento atual: 1 pergunta aberta <em>ou</em> 2 fechadas.
+
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Você tem algum valor disponível pra negociar ainda hoje?"</div>
+            </div>
+            <div class="quote cli">
+              <div class="avatar">C</div>
+              <div class="quote-text">"Tenho uns R$ 1.500 sobrando esse mês."</div>
+            </div>
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Perfeito, vamos usar esse valor como entrada e parcelar o restante."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-base criterion-card">
+          <div class="cc-head">
+            <div class="cc-name">Exceção automática</div>
+            <div class="cc-pts">★</div>
+          </div>
+          <div class="cc-body">
+            <span class="tag exc">★ EXCEÇÃO</span> Se o cliente aceitar pagar no mesmo dia ou em até 48h sem objeções, os pontos são garantidos automaticamente, não é necessário sondar mais.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 5: ENCERRAMENTO ─── -->
+  <div class="slide criteria-slide" id="s5">
+    <div class="cs-slide-inner">
+      <div class="cs-left">
+        <div class="cs-section">Bloco 04</div>
+        <div class="cs-title">Encerramento</div>
+        <div class="cs-score-big">8</div>
+        <div class="cs-score-label">pontos disponíveis</div>
+        <div class="cs-desc">Garanta que o cliente saia da ligação com todas as informações corretas e sem dúvidas sobre os próximos passos.</div>
+      </div>
+      <div class="cs-right">
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Recapitulação / Próximos Passos</div>
+            <div class="cc-pts yellow">4 pts · Parcial: 2</div>
+          </div>
+          <div class="cc-body">
+            Com acordo: confirme os <strong>3 elementos</strong> - valor, data e forma de pagamento (ex: app).<br>
+            Sem acordo (notificado): oriente sobre os canais de contato futuro, como o 0800.
+
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Então fica combinado: <strong>R$ 2.850</strong>, todo dia <strong>10</strong> dos próximos 6 meses, direto pelo app do Mercado Pago. Combinado assim?"</div>
+            </div>
+
+            <span class="tag err">✗ PARCIAL</span> Confirmar valor e app, mas esquecer de repetir a data exata → <strong>2 pts apenas</strong>.
+          </div>
+        </div>
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Check de Dados - Telefone</div>
+            <div class="cc-pts yellow">4 pts</div>
+          </div>
+          <div class="cc-body">
+            O operador deve confirmar <strong>ativamente, através de uma pergunta</strong>, se o número em uso é o melhor para contato.
+
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Esse número final, dezoito zero zero, é o melhor número de contato?"</div>
+            </div>
+
+            <span class="tag err">✗ ERRADO</span> Afirmar em vez de perguntar: <em>"O melhor contato pra falar com você é o final..."</em> → <strong>0 pts</strong>.<br>
+            <span class="tag err">✗ ERRADO</span> Focar apenas no e-mail e esquecer de checar o telefone.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 5B: SOFT SKILLS ─── -->
+  <div class="slide criteria-slide" id="s5b">
+    <div class="cs-slide-inner">
+      <div class="cs-left">
+        <div class="cs-section">Bloco 05 · Parte 1</div>
+        <div class="cs-title">Controle e Linguagem</div>
+        <div class="cs-score-big">17</div>
+        <div class="cs-score-label">pontos disponíveis</div>
+        <div class="cs-desc">Como você guia a conversa e o vocabulário que usa ao longo de toda a ligação.</div>
+      </div>
+      <div class="cs-right">
+
+        <div class="card-base criterion-card ok">
+          <div class="cc-head">
+            <div class="cc-name">Controle Conversacional</div>
+            <div class="cc-pts yellow">10 pts</div>
+          </div>
+          <div class="cc-body">
+            Mantenha as rédeas da ligação: não se abata na primeira objeção, contorne desvios de assunto e guie o cliente pacientemente, inclusive em dificuldades técnicas no app.<br><br>
+            <span class="tag err">✗ ERRADO</span> Desistir precocemente da negociação na primeira objeção, ou tentar vender o produto errado por falta de atenção na tela.
+          </div>
+        </div>
+
+        <div class="card-base criterion-card info">
+          <div class="cc-head">
+            <div class="cc-name">Linguagem Positiva</div>
+            <div class="cc-pts yellow">7 pts</div>
+          </div>
+          <div class="cc-body">
+            Postura profissional e colaborativa, com expressões construtivas, foco em soluções em vez de problemas. Evite termos impositivos e palavras que gerem bloqueio.
+
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Parabéns pelo seu acordo! A partir de hoje seu nome já entra no fluxo de regularização."</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 5C: MANEJO EMOCIONAL ─── -->
+  <div class="slide criteria-slide" id="s5c">
+    <div class="cs-slide-inner">
+      <div class="cs-left">
+        <div class="cs-section">Bloco 05 · Parte 2</div>
+        <div class="cs-title">Manejo Emocional</div>
+        <div class="cs-score-big">10</div>
+        <div class="cs-score-label">pontos disponíveis</div>
+        <div class="cs-desc">Quando o cliente trouxer uma dor real, a forma como você responde define o resto da ligação.</div>
+      </div>
+      <div class="cs-right">
+
+        <div class="card-base criterion-card ok">
+          <div class="cc-head">
+            <div class="cc-name">Validar a dor e adaptar a proposta</div>
+            <div class="cc-pts yellow">10 pts</div>
+          </div>
+          <div class="cc-body">
+            Quando o cliente trouxer desemprego, doença, falecimento familiar ou acidente, <strong>valide essa dor verbalmente</strong> e adapte a proposta.
+
+            <div class="quote cli">
+              <div class="avatar">C</div>
+              <div class="quote-text">"Eu fiquei desempregado e não consegui pagar nada esse período."</div>
+            </div>
+            <div class="quote op">
+              <div class="avatar">O</div>
+              <div class="quote-text">"Entendo, eu compreendo a sua situação. Quero ver se existe alguma possibilidade pra te ajudar a sair dessa..."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-base criterion-card">
+          <div class="cc-head">
+            <div class="cc-name">Por que perde ponto / Exceção</div>
+            <div class="cc-pts">0 pts</div>
+          </div>
+          <div class="cc-body">
+            <span class="tag err">✗ ERRADO</span> Responder com um "Ah, correto" mecânico e já emendar a proposta, como se o cliente não tivesse dito nada.<br><br>
+            <span class="tag exc">★ NOTA</span> Se o cliente não trouxer carga emocional, os 10 pts são garantidos automaticamente, o critério não se aplica.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 6: NCG / COMPLIANCE ─── -->
+  <div class="slide criteria-slide" id="s6">
+    <div class="cs-slide-inner">
+      <div class="cs-left">
+        <div class="cs-section">Atenção — NCG</div>
+        <div class="cs-title">Compliance e Irregularidades</div>
+        <div class="cs-score-big" style="color: #FF5252;">−100%</div>
+        <div class="cs-score-label">desconto sobre a nota final</div>
+        <div class="cs-desc">O NCG desconta sobre a nota já calculada nos outros blocos. Mesmo com 100 pts de gestão, uma violação zera ou penaliza gravemente a avaliação.</div>
+      </div>
+      <div class="cs-right">
+        <div class="ncg-grid">
+
+        <div class="ncg-grid-label" style="color:#FF8A65;">Penalização Parcial</div>
+
+        <div class="card-base ncg-card partial">
+          <span class="ncg-badge partial">−25%</span>
+          <div class="ncg-name">Mal registro ou omissão de tabulação</div>
+          <div class="ncg-desc">Não registrar 100% dos contatos no Engage, não atualizar RFDs ou classificar o caso mais de uma vez.</div>
+        </div>
+
+        <div class="card-base ncg-card partial">
+          <span class="ncg-badge partial">−50%</span>
+          <div class="ncg-name">Informação incorreta ou incompleta</div>
+          <div class="ncg-desc">Passar condições fora da política vigente ou deixar de responder algo importante ao usuário.</div>
+        </div>
+
+        <div class="card-base ncg-card partial">
+          <span class="ncg-badge partial">−50%</span>
+          <div class="ncg-name">Promessa inadequada / sem certeza de pagamento</div>
+          <div class="ncg-desc">Registrar promessa com data, valor ou condição incorretos, ou sem confirmação explícita do usuário.</div>
+        </div>
+
+        <div class="card-base ncg-card partial">
+          <span class="ncg-badge partial">−50%</span>
+          <div class="ncg-name">Condonar punitivos incorretamente</div>
+          <div class="ncg-desc">Retirar juros ou encargos sem autorização ou necessidade dentro da política vigente.</div>
+        </div>
+
+        <div class="ncg-grid-label" style="color:#FF5252;">Penalização Total (100%)</div>
+
+        <div class="card-base ncg-card full">
+          <span class="ncg-badge full">−100%</span>
+          <div class="ncg-name">Quebra de sigilo bancário</div>
+          <div class="ncg-desc">Abrir informações de débito sem antes confirmar CPF e/ou e-mail do titular.</div>
+        </div>
+
+        <div class="card-base ncg-card full">
+          <span class="ncg-badge full">−100%</span>
+          <div class="ncg-name">Insultar o usuário / Difamação</div>
+          <div class="ncg-desc">Atitude que atinja a dignidade do cliente, baixo calão, discutir com o cliente, concordar com crítica negativa ou falar mal de colegas/empresa.</div>
+        </div>
+
+        <div class="card-base ncg-card full">
+          <span class="ncg-badge full">−100%</span>
+          <div class="ncg-name">Derrubar o contato</div>
+          <div class="ncg-desc">Aplicar DROP indevidamente, não ativar assíncrono quando necessário, ou derivar caso que deveria ter atendido.</div>
+        </div>
+
+        <div class="card-base ncg-card full">
+          <span class="ncg-badge full">−100%</span>
+          <div class="ncg-name">Induzir a órgãos reguladores</div>
+          <div class="ncg-desc">Sugerir SAC/ouvidoria proativamente. Só é permitido se o próprio usuário solicitar o caminho.</div>
+        </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 7: FINAL (REVISADO) ─── -->
+  <div class="slide" id="s7">
+    <div class="final-stripe"></div>
+    <div class="final-icon">🎯</div>
+    <div class="final-eyebrow">Resumo final</div>
+    <div class="final-title">Técnica todo mundo aprende.<br><span>Postura</span> é o que separa o atendimento bom do excelente.</div>
+    <div class="final-sub">Os 5 blocos cobrem o atendimento inteiro, mas alguns comportamentos pesam mais que outros na nota. Fique de olho nestes:</div>
+
+    <div class="final-cards">
+      <div class="final-card">
+        <div class="fc-pts">20 <small>pts</small></div>
+        <div class="fc-label">Fluxo gradativo de proposta (quitação → parcelamento → nova proposta)</div>
+      </div>
+      <div class="final-card">
+        <div class="fc-pts">15 <small>pts</small></div>
+        <div class="fc-label">Reverter objeção — nunca aceitar o "não" na primeira tentativa</div>
+      </div>
+      <div class="final-card">
+        <div class="fc-pts">10 <small>pts</small></div>
+        <div class="fc-label">Manejo emocional — validar a dor real do cliente</div>
+      </div>
+      <div class="final-card">
+        <div class="fc-pts">10 <small>pts</small></div>
+        <div class="fc-label">Controle conversacional ao longo de toda a ligação</div>
+      </div>
+      <div class="final-card guard">
+        <div class="fc-pts">NCG</div>
+        <div class="fc-label">Zero irregularidades — sigilo bancário, respeito e registro corretos</div>
+      </div>
+    </div>
+
+    <div class="final-total">
+      Juntos, esses pontos somam <span>55</span> dos 100 — mais da metade da nota
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- NAV -->
+<div class="nav">
+  <button id="prev" disabled>←</button>
+  <div class="dots" id="dots"></div>
+  <span id="slide-counter">1 / 8</span>
+  <button id="next">→</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let cur = 0;
+
+  const dotsEl = document.getElementById('dots');
+  const counter = document.getElementById('slide-counter');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+
+  // build dots
+  slides.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'');
+    d.addEventListener('click', ()=>goTo(i));
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('active');
+    cur = n;
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('active');
+    counter.textContent = `${cur+1} / ${total}`;
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+  }
+
+  prevBtn.addEventListener('click', ()=>{ if(cur>0) goTo(cur-1); });
+  nextBtn.addEventListener('click', ()=>{ if(cur<total-1) goTo(cur+1); });
+
+  document.addEventListener('keydown', e => {
+    if(e.key==='ArrowRight'||e.key==='ArrowDown') { if(cur<total-1) goTo(cur+1); }
+    if(e.key==='ArrowLeft'||e.key==='ArrowUp') { if(cur>0) goTo(cur-1); }
+  });
+
+  /* ── Cursor-interactive effects ── */
+  const glow = document.getElementById('cursor-glow');
+  let glowVisible = false;
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
+    if (!glowVisible) { glow.style.opacity = '1'; glowVisible = true; }
+  });
+  document.addEventListener('mouseleave', () => { glow.style.opacity = '0'; glowVisible = false; });
+
+  // Spotlight (radial highlight) on hover for cards/blocks
+  function bindSpotlight(selector) {
+    document.querySelectorAll(selector).forEach(el => {
+      el.addEventListener('mousemove', e => {
+        const r = el.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * 100;
+        const y = ((e.clientY - r.top) / r.height) * 100;
+        el.style.setProperty('--mx', x + '%');
+        el.style.setProperty('--my', y + '%');
+      });
+    });
+  }
+  bindSpotlight('.block');
+  bindSpotlight('.criterion-card');
+  bindSpotlight('.ncg-card');
+
+  // Subtle 3D tilt for overview blocks
+  document.querySelectorAll('.block.tilt').forEach(el => {
+    el.addEventListener('mousemove', e => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      const rotX = (-py * 6).toFixed(2);
+      const rotY = (px * 6).toFixed(2);
+      el.style.transform = `perspective(700px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(4px)`;
+    });
+    el.addEventListener('mouseleave', () => {
+      el.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg) translateZ(0)';
+    });
+  });
+
+  // Gentle lift for criterion/ncg cards
+  document.querySelectorAll('.criterion-card, .ncg-card').forEach(el => {
+    el.addEventListener('mouseenter', () => { el.style.transform = 'translateY(-3px)'; });
+    el.addEventListener('mouseleave', () => { el.style.transform = 'translateY(0)'; });
+  });
+
+  // Magnetic nav buttons
+  document.querySelectorAll('.nav button').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const r = btn.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width/2) * 0.3;
+      const y = (e.clientY - r.top - r.height/2) * 0.3;
+      btn.style.transform = `translate(${x}px, ${y}px) scale(1.08)`;
+    });
+    btn.addEventListener('mouseleave', () => { btn.style.transform = 'translate(0,0) scale(1)'; });
+  });
+
+</script>
+</body>
+</html>
